@@ -55,9 +55,7 @@ flowchart TD
     B --> A
     D -->|"sí"| C["Cierra y registra en brain/<br/>tasks.md, log.md, decisions.md"]
     C -->|"commit, push y PR:<br/>con aprobación del autor"| PR["Pull request"]
-    PR --> CI["GitHub Actions<br/>imagen Docker, 4 pruebas sin login"]
-    CI --> AR["Reporte Allure<br/>artefacto, 7 días"]
-    AR --> A
+    PR --> A
 ```
 
 `blocked` es el estado de una tarea que no puede seguir sin mi intervención. La grabación es insumo, no código: PICCOLO toma de ahí los pasos y los locators (la forma de ubicar un elemento en la página, como "el botón llamado Add to cart") y los convierte a Page Objects (clases que representan una página y exponen sus acciones) y steps (funciones que traducen cada frase Gherkin a código), según [D8](../brain/decisions.md).
@@ -91,9 +89,8 @@ flowchart LR
     L4 -->|"secretos, historia de git,<br/>contraseña en pantalla"| NO["Negado"]
     L4 -->|"lo demás"| OK["Se ejecuta"]
     AP --> OK
-    OK --> S1["Imagen Docker: lista permitida,<br/>sin root, exige filtro (D30)"]
+    OK --> S1["Imagen Docker: lista permitida<br/>y filtro obligatorio (D30)"]
     OK --> S2["Redacción: *** en consola<br/>y reporte (D29)"]
-    OK --> S3["CI: sin secretos, solo lectura,<br/>nunca login (D4)"]
 ```
 
 | Barrera | Qué evita | Decisión |
@@ -101,11 +98,9 @@ flowchart LR
 | Hook sobre comandos y rutas | Leer o commitear secretos, push forzado, reescribir historia, opciones que imprimen la contraseña | [D25](../brain/decisions.md) |
 | Lanzador y modo degradado | Que un hook roto deje pasar todo, o que deje al agente sin herramientas | [D25](../brain/decisions.md) |
 | `.dockerignore` por lista permitida | Que un archivo de entorno o una grabación entren a la imagen | [D30](../brain/decisions.md) |
-| Contenedor sin root, base fijada por digest | Escribir como root en el equipo y cambios silenciosos de la base | [D30](../brain/decisions.md) |
 | Filtro obligatorio en el contenedor | Lanzar por accidente la suite completa, con compras y logins | [D30](../brain/decisions.md) |
 | Redacción de clave, correo y ruta local | Que un fallo publique datos en la consola o el reporte | [D29](../brain/decisions.md) |
 | Reporte sin conexiones externas | Que abrirlo avise a un tercero | [D31](../brain/decisions.md) |
-| Login fuera de CI, sin secretos en GitHub | Bloquear la cuenta demo o exponer credenciales en un repositorio público | [D4](../brain/decisions.md) |
 | Compras solo en Toolshop | Tocar un sitio real | [D14](../brain/decisions.md) |
 
 **Límites que conozco.** El hook frena errores, no ofuscación deliberada; lo que se imprime con `-s` no se redacta; si las reglas del hook se cuelgan, no hay decisión. Los agentes tampoco respetaron siempre el espíritu de un bloqueo: FURY repitió un comando negado partiendo el nombre del archivo (el hook lo volvió a negar) y PICCOLO corrió desde un script una opción que el hook niega, en una copia con clave inventada (`brain/log.md:269` y `brain/log.md:289`).
@@ -127,7 +122,7 @@ Viven en [`CLAUDE.md`](../CLAUDE.md).
 
 Contadas en `brain/tasks.md` y `brain/log.md` al cierre de T22 (cubre T1–T22).
 
-- **21 tareas cerradas** (T6 está en pausa; T23, el CI, está validada en local y en revisión en GitHub).
+- **21 tareas cerradas** (T6 está en pausa; el CI con GitHub Actions se descartó para hacerlo yo, guiado, como Docker).
 - **14 reintentos** en total.
 - **31 veces un validador marcó FAIL** (30 en tareas y 1 en la revisión del hook). Uno fue porque yo había borrado los reportes mientras corría. Solo 3 tareas pasaron a la primera.
 - **16 dictámenes de JUEZ** y **3 hallazgos de QA** del sitio documentados en el [README](../README.md#hallazgos-de-qa-en-toolshop).
@@ -238,8 +233,8 @@ En cada caso, **Mi aporte** separa lo que hice yo de lo que resolvió el flujo. 
 
 La meta es un sistema todo en uno: lanzar pruebas desde la web y recibir el resultado explicado de forma amigable.
 
-- **Hecho.** Docker: imagen reproducible para correr igual en local y en CI.
-- **En revisión.** GitHub Actions: CI y ejecución a demanda, con el reporte como artefacto, sin login y sin secretos. La primera corrida en GitHub falló al abrir la tienda; la causa está en diagnóstico.
+- **Hecho.** Docker: imagen reproducible para correr igual en cualquier equipo.
+- **Siguiente.** GitHub Actions: lo configuro yo, guiado paso a paso. Un primer intento hecho por los agentes chocó con la verificación antibots de Toolshop en los servidores de GitHub y se descartó.
 
 1. **Supabase:** base de datos con historial de corridas, autenticación y login.
 2. **Front en Vercel:** lanzar una prueba con pasos simples y ver el resultado de forma clara.

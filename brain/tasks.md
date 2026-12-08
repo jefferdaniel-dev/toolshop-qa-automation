@@ -1,9 +1,9 @@
 # Backlog
 
-Estados: `pending` · `in_progress` · `blocked` · `done`
+Estados: `pending` · `in_progress` · `blocked` · `done` · `descartada`
 Responsable: **usuario** (requiere tu cuenta, instalación con admin o datos privados) · **agente** (vía `/hiruzen`).
 
-**Siguiente: T23.** T6 en pausa por decisión del usuario (2026-11-19).
+**Siguiente: ninguna.** GitHub Actions lo hace el usuario, guiado; T24 espera la descripción del repositorio. T6 en pausa por decisión del usuario (2026-11-19).
 
 ## Fase 0 — Preparación del entorno
 Cada herramienta se instala justo antes de la fase que la usa.
@@ -216,7 +216,7 @@ Criterio de aceptación:
 
 ## Fase 3 — GitHub Actions
 
-### T23 · Workflow de CI y ejecución a demanda, sin login — `in_progress`
+### T23 · Workflow de CI y ejecución a demanda, sin login — `descartada` (decisión del usuario, 2026-12-07: lo hará a mano, guiado)
 Pedido y comportamiento confirmado con el usuario (2026-11-25). Ronda completa de validadores (CI y artefactos públicos).
 Criterio de aceptación:
 - `.github/workflows/pruebas.yml` corre en push a `main`, en pull request a `main` y a demanda (`workflow_dispatch`), usando la imagen del `Dockerfile` (igual que en local).
@@ -231,7 +231,20 @@ Criterio de aceptación:
 - README: cómo se ve y se lanza, y el aviso de que los artefactos de un repo público los puede bajar cualquiera con cuenta. D4, D30 y lo que cambie en decisiones.
 - Validación local: `-m search -k "Combination and Pliers"` en local y Docker, y el comando automático en Docker con el mismo usuario no root (4 pruebas, sin login); el workflow se valida con un linter de Actions si está disponible sin instalar nada, y si no, por lectura. La corrida real en GitHub se hace al publicar, con aprobación del usuario (push y PR).
 
-### T24 · Documentación del proceso con IA y README — `in_progress`
+### T25 · CI contra un Toolshop temporal — `descartada` (decisión del usuario, 2026-12-07; no se llegó a commitear)
+Origen: T23 bloqueada porque Cloudflare pide verificación a los servidores de GitHub; la prueba local del orquestador pasó (4 passed). Comportamiento confirmado con el usuario (2026-11-25). Ronda completa de validadores (CI y artefactos públicos).
+Criterio de aceptación:
+- El workflow levanta Toolshop dentro de la corrida con un compose del repositorio (interfaz, API, servidor y base de datos), con las cuatro imágenes fijadas por digest, puertos solo en `127.0.0.1`, sin `cron` y sin publicar la base de datos. Carga los datos con `migrate:fresh --seed` y espera de forma activa (sin pausas fijas) a que la base, la API y la interfaz respondan; si algo no arranca, la corrida falla con un mensaje claro.
+- Las pruebas corren con la imagen del proyecto contra `http://localhost:4200`, sin llamar al sitio público. Se comprueba que la API local atendió `QUERY /products`.
+- Automático: home y búsqueda (`-k "test_home or test_buscar"`, 4 pruebas). A demanda: `search` y `cart`, con filtro opcional; `compra` se quita del workflow, para no salir en verde sin haber probado nada (D14 no cambia). Nunca login.
+- Una corrida que no ejecuta ninguna prueba termina en rojo.
+- El Toolshop temporal se apaga y se borra al terminar, también si falla; no se publica ni se sube ninguna imagen. Las claves de la base son de prueba y solo existen en la corrida.
+- El resto de T23 (permisos, SHAs, artefacto de 7 días, filtro validado, sin secretos) sigue igual. Los comandos npm y el uso local no cambian.
+- La licencia de Toolshop (uso privado, interno y no comercial; no publicar copias) queda anotada en la decisión y en el README, con el enlace al repositorio original.
+- D4, D12 y D14 actualizadas (se corrige que Toolshop "corre sin límite en CI") y README.
+- Validación local: levantar el compose del repositorio, correr las 4 pruebas en el contenedor del proyecto contra él y apagarlo; `-m search -k "Combination and Pliers"` en local y Docker. La corrida en GitHub, al publicar con aprobación del usuario.
+
+### T24 · Documentación del proceso con IA y README — `in_progress` (falta la descripción del repositorio, con aprobación del usuario)
 Pedido del usuario (2026-11-25): actualizar `docs/proceso-con-ia.md` y la información del repositorio.
 Criterio de aceptación:
 - `docs/proceso-con-ia.md`: diagrama del flujo al día con el modelo de cada agente y la validación proporcional, diagrama y tabla de barreras de seguridad con sus límites, cifras al cierre de T22 y casos nuevos; todo verificable en `brain/`.

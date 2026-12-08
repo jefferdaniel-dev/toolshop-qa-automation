@@ -319,3 +319,20 @@
 - Aportes del usuario que no habían quedado escritos: instaló Docker él mismo con una sesión guía (P6); eligió que las credenciales llegaran solo al correr y que sin filtro no corriera nada (T19); notó que el reporte no mostraba nada y pidió estadísticas y capturas (T21); preguntó cómo evitar que el agente quedara sin herramientas si el hook se rompía (T22); preguntó por qué había tantas aprobaciones y si reducir revisiones subía el riesgo (validación proporcional).
 - Precisiones de origen: FURY reportó los archivos falsos en una copia (T19) y el error de sintaxis del hook (al revisar T20, defecto anterior a T20); JUEZ listó la imagen con contenedores efímeros (T19) e hizo un cálculo en memoria (T22).
 - SHIKAMARU FAIL en T24: cifras, modelos, citas y diagramas correctos; faltaba respaldo en la bitácora para varios aportes y el README daba por logrado el CI. Corregido por el orquestador.
+
+## 2026-11-25 · T23 blocked (ENTORNO)
+- Causa confirmada con la captura del artefacto de la corrida 45655821851 (descargado con autorización del usuario): Cloudflare muestra "Performing security verification" a los servidores de GitHub, así que la API nunca se llama. No es culpa de la prueba ni de la imagen: pasa desde el equipo del usuario.
+- No se esquiva la verificación (ni navegador disfrazado, ni proxies, ni reintentos). La premisa de D12 de que Toolshop "corre sin límite en CI" queda desmentida.
+- Commit `77778bd` (documentación, T24) subido al PR.
+- Alternativa revisada (solo lectura de github.com/testsmith-io/practice-software-testing): Toolshop se puede levantar con Docker Compose (UI 4200, API 8091, MariaDB, `migrate:fresh --seed`); la sprint5 documenta `QUERY /products` y `/postcode-lookup`, y su propio CI prueba contra localhost. Licencia: solo uso privado, interno y no comercial; prohíbe alojar o publicar copias. Sin probar.
+- Prueba de Toolshop local (autorizada por el usuario): cuatro imágenes de Docker Hub (2,2 GB en disco, ~507 MB de descarga), compose propio con puertos solo en 127.0.0.1, `migrate:fresh --seed`. Las 4 pruebas del CI pasan contra `http://localhost:4200` (4 passed, 21,8 s; 4 resultados, 10 capturas), con `QUERY /products` y `QUERY /products/search` atendidos por la API local. Memoria total ~1,1 GB. Contenedores, red y volumen retirados; las imágenes quedan. Digests: ui f907d8da…, api 881cb7ec…, web 950bafdc…, mariadb 8bb25ca2…. El mismo compose servirá de base para T25 si el usuario la abre.
+- Segunda corrida del PR (por el push de la documentación) también en rojo; no se revisó su captura.
+
+## 2026-11-25 · T24 documentación publicada y T25 abierta
+- T24: documentación publicada en el PR; falta, con aprobación del usuario, la descripción y los temas del repositorio en GitHub.
+- T25: el usuario definió quitar `compra` del CI y usar el Toolshop temporal solo en el CI. Avisado de la licencia antes de abrirla.
+
+## 2026-12-07 · CI descartado; GitHub Actions se hará a mano
+- Pedido del usuario: volver a antes de los cambios hechos para GitHub Actions y configurarlo él, guiado (como Docker en P6).
+- Commit nuevo (sin reescribir historia; la rama es pública): se quita el workflow, `Dockerfile` y `conftest.py` vuelven a la versión de `ced7eb1` (imagen como root, base sin digest, `-k " "` vuelve a contar como filtro), D4 y D30 a su texto previo con una nota en D4. El trabajo de T25 sin commitear se descartó (compose temporal y cambios de README y decisiones de PICCOLO). README y `docs/proceso-con-ia.md` conservan lo de T24 sin el CI.
+- El agente de T25 ya no estaba activo. Las imágenes de Toolshop (2,2 GB) siguen en el equipo: Docker Desktop estaba apagado.
