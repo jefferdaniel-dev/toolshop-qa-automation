@@ -11,10 +11,16 @@ Stack: Python 3.15 (`.venv`), Playwright, pytest-bdd (Gherkin), POM. Fases futur
 ## Flujo de trabajo
 - Trabajo guiado por `brain/tasks.md`. Una tarea a la vez, vía `/hiruzen`.
 - Antes de escribir el criterio de una tarea nueva, confirmar con el usuario el comportamiento esperado en sus propias palabras; si el pedido admite dos lecturas, preguntar (lección de T14).
-- Leer `brain/decisions.md` y las últimas entradas de `brain/log.md` antes de empezar.
+- Leer `brain/decisions.md` y las últimas entradas de `brain/log.md` antes de empezar. Lo terminado y el log viejo van a `brain/archivo/` (no se lee en cada tarea).
 - Test primero (escenario que falla), luego el código mínimo que lo hace pasar.
 - Al validar se corre solo el escenario que se tocó, elegido con `-m <tag> -k "<texto de la fila>"`, sin comentar filas del `.feature`. Más de uno solo si la validación lo exige (p. ej. dos tipos de acceso seguidos), diciendo por qué. La suite completa solo si el usuario la pide.
 - Al terminar: actualizar estado en `brain/tasks.md` y agregar entrada en `brain/log.md`.
+
+## Validación proporcional
+- Ronda completa (ROCK LEE, SHIKAMARU, FURY, KAKASHI) si el cambio toca credenciales o variables de entorno (`.env.example`, configuración de pytest), pagos o tarjetas de prueba, Docker, GitHub Actions, despliegue o permisos de `.claude/` (`settings.json`, hooks).
+- En los demás cambios con código: ROCK LEE y uno más según el riesgo (KAKASHI para POM, steps y Gherkin; SHIKAMARU para alcance). Solo documentación: SHIKAMARU o KAKASHI.
+- En un reintento repite quien dio FAIL y ROCK LEE si cambió algo que se ejecuta.
+- El orquestador compara cada informe con el diff y la salida real; no repite pruebas que ya corrió un validador salvo que algo no cuadre.
 
 ## Grabaciones con codegen
 - Los flujos de UI parten de una grabación del usuario con `playwright codegen`, guardada en `recordings/<id-tarea>.py`.

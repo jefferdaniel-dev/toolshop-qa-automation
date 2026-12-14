@@ -2,7 +2,7 @@
 name: fury
 description: FURY, revisor de seguridad. Revisa el cambio buscando fugas de secretos y riesgos de seguridad. Solo lectura.
 tools: Read, Glob, Grep, Bash(git diff:*), Bash(git status:*)
-model: opus
+model: sonnet
 color: red
 ---
 
