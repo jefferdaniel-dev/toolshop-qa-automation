@@ -1,4 +1,4 @@
-# Cómo construí esta suite con IA
+# Retos con la IA: cómo construí esta suite
 
 Cómo trabajé, no solo qué entregué: qué decidí yo, el flujo de agentes que diseñé, sus reglas y ocho problemas reales. Todo se puede rastrear en [`brain/log.md`](../brain/log.md) (bitácora), [`brain/decisions.md`](../brain/decisions.md) (decisiones D-n con su porqué), [`brain/tasks.md`](../brain/tasks.md) (tareas y criterios) y [`.claude/`](../.claude/) (agentes, orquestador y hook).
 
@@ -14,7 +14,11 @@ La IA implementa, propone y revisa. Yo decido qué se construye, detecto cuándo
 - **Reglas al proceso.** Publicar siempre con mi aprobación (caso 3), validar solo la prueba tocada y confirmar el pedido antes de escribir el criterio (caso 4), no forzar fallos con la cuenta compartida (caso 6).
 - **Grabaciones.** Grabo cada flujo con `playwright codegen`; es el punto de partida de cada prueba ([D8](../brain/decisions.md)).
 
-## Qué es este flujo
+## Cómo trabajé con la IA
+
+El flujo de agentes que diseñé, quién hace qué y lo que dicen las cifras de `brain/`.
+
+### Qué es este flujo
 
 No pido código y lo pego: es un flujo en Claude Code con tres piezas.
 
@@ -22,7 +26,7 @@ No pido código y lo pego: es un flujo en Claude Code con tres piezas.
 - **Memoria en `brain/`.** Criterios de aceptación, decisiones con su porqué y cada intento, FAIL y dictamen quedan escritos. Una sesión nueva no depende de lo que la IA "recuerde": lee el estado antes de empezar.
 - **Verificación del orquestador.** El orquestador (HIRUZEN, el agente que coordina una tarea de principio a fin) no les cree a los demás agentes: antes de mostrarme algo, contrasta lo que afirman con el diff y la salida real de las pruebas.
 
-## El flujo
+### El flujo
 
 ```mermaid
 flowchart TD
@@ -47,7 +51,7 @@ flowchart TD
 
 `blocked` es el estado de una tarea que no puede seguir sin mi intervención. La grabación es insumo, no código: PICCOLO toma de ahí los pasos y los locators (la forma de ubicar un elemento en la página, como "el botón llamado Add to cart") y los convierte a Page Objects (clases que representan una página y exponen sus acciones) y steps (funciones que traducen cada frase Gherkin a código), según [D8](../brain/decisions.md).
 
-## Agentes y modelo
+### Agentes y modelo
 
 | Agente | Rol | Modelo |
 |---|---|---|
@@ -61,18 +65,7 @@ flowchart TD
 
 Quien solo ejecuta usa el modelo más liviano; quien evalúa riesgo o diagnostica, el más capaz ([D10](../brain/decisions.md)).
 
-## Reglas que impuse y por qué
-
-Viven en [`CLAUDE.md`](../CLAUDE.md).
-
-- **Test primero.** El escenario se escribe y se ve fallar antes del código: un test que nunca se vio fallar puede no estar probando nada. No siempre se cumplió: en T3 la bitácora registra que PICCOLO no evidenció el escenario en rojo antes del código (`brain/log.md:59`). En T9 y T11 el log ya anota el rojo concreto.
-- **Nunca reportar en verde lo que no se corrió.** En T4 los cuatro validadores dieron PASS, pero el orquestador, con navegador visible, encontró que el navegador tomaba el idioma de Windows y los locators por texto fallaban. Se fijó el inglés ([D18](../brain/decisions.md)).
-- **Alcance mínimo.** Nada que la tarea no use; SHIKAMARU lo hace cumplir. Lo útil pero fuera del criterio se anota para otra tarea.
-- **Separar lo confirmado de lo supuesto.** Ver caso 6.
-- **Validar solo lo tocado.** Se corre el escenario de la tarea, no la suite completa ([D28](../brain/decisions.md)).
-- **Hook de seguridad.** Un hook (un script que Claude Code ejecuta antes de cada comando) revisa el comando completo, porque las reglas de permisos no bastaron (caso 3, [D25](../brain/decisions.md)).
-
-## En cifras
+### En cifras
 
 Contadas en `brain/tasks.md` y `brain/log.md` al cierre de T5, la última tarea cerrada (cubre T1–T17).
 
@@ -81,7 +74,7 @@ Contadas en `brain/tasks.md` y `brain/log.md` al cierre de T5, la última tarea 
 - **23 veces un validador marcó FAIL** (22 en tareas y 1 en la revisión del hook de seguridad); solo 3 tareas pasaron a la primera. Muchos eran de calidad o alcance, no tests rotos.
 - **10 dictámenes de JUEZ** y **3 hallazgos de QA** del sitio documentados en el [README](../README.md#hallazgos-de-qa-en-toolshop).
 
-## Bitácora de problemas
+## Los retos
 
 En cada caso, **Mi aporte** separa lo que hice yo de lo que resolvió el flujo. Cuando el flujo lo resolvió solo, lo digo: para eso lo diseñé.
 
@@ -147,6 +140,17 @@ En cada caso, **Mi aporte** separa lo que hice yo de lo que resolvió el flujo. 
 - **Qué se decidió.** Idea mía: dos columnas que funcionan como banderas en la tabla de Ejemplos. `acceso` (vacío o `invitado`, `login_checkout`, `login_home`) dice si se inicia sesión y dónde; si no hay login, ese paso se salta y en el checkout se llena el formulario de invitado. `etapa` (`checkout` o `confirmacion`) dice hasta dónde llega la compra ([D20](../brain/decisions.md), [D24](../brain/decisions.md)).
 - **Qué cambió.** Un solo escenario y una sola tabla. Una combinación nueva es una fila, sin tocar código. `checkout` llena todo y se detiene antes de pagar, para no generar una orden en cada corrida.
 - **Mi aporte.** El diseño completo, pensado con código limpio: cada paso decide por la bandera si actúa o se salta, sin ramas duplicadas. Es la base para lo que sigue: lanzar combinaciones desde una interfaz web sin escribir código.
+
+## Reglas que dejé y por qué
+
+Viven en [`CLAUDE.md`](../CLAUDE.md).
+
+- **Test primero.** El escenario se escribe y se ve fallar antes del código: un test que nunca se vio fallar puede no estar probando nada. No siempre se cumplió: en T3 la bitácora registra que PICCOLO no evidenció el escenario en rojo antes del código (`brain/log.md:59`). En T9 y T11 el log ya anota el rojo concreto.
+- **Nunca reportar en verde lo que no se corrió.** En T4 los cuatro validadores dieron PASS, pero el orquestador, con navegador visible, encontró que el navegador tomaba el idioma de Windows y los locators por texto fallaban. Se fijó el inglés ([D18](../brain/decisions.md)).
+- **Alcance mínimo.** Nada que la tarea no use; SHIKAMARU lo hace cumplir. Lo útil pero fuera del criterio se anota para otra tarea.
+- **Separar lo confirmado de lo supuesto.** Ver caso 6.
+- **Validar solo lo tocado.** Se corre el escenario de la tarea, no la suite completa ([D28](../brain/decisions.md)).
+- **Hook de seguridad.** Un hook (un script que Claude Code ejecuta antes de cada comando) revisa el comando completo, porque las reglas de permisos no bastaron (caso 3, [D25](../brain/decisions.md)).
 
 ## Qué haría distinto
 
